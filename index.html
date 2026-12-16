@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ôn tập KTCH009 – Đông Nam Bộ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand" data-nav="home">
+        <span class="brand-kicker">KTCH009</span>
+        <span class="brand-name">Ôn tập Đông Nam Bộ</span>
+      </button>
+      <nav class="nav" aria-label="Mục chính">
+        <button type="button" data-nav="home">Trang chủ</button>
+        <button type="button" data-nav="random">Ngẫu nhiên</button>
+        <button type="button" data-nav="exams">Theo đề</button>
+        <button type="button" data-nav="parts">Theo phần</button>
+        <button type="button" data-nav="answers">Đáp án</button>
+        <button type="button" data-nav="review">Câu sai <span id="wrong-badge" class="badge" hidden>0</span></button>
+        <button type="button" data-nav="stats">Thống kê</button>
+      </nav>
+      <button type="button" id="theme-btn" aria-label="Đổi giao diện sáng hoặc tối">Tối</button>
+    </div>
+  </header>
+  <main id="app"></main>
+  <script src="data/questions.js"></script>
+  <script src="data/exams.js"></script>
+  <script src="data/meta.js"></script>
+  <script src="lib/sweetalert2.all.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
