@@ -236,6 +236,13 @@
       themeBtn.textContent = dark ? "Sáng" : "Tối";
       themeBtn.setAttribute("aria-label", dark ? "Chuyển giao diện sáng" : "Chuyển giao diện tối");
     }
+    var courseName = document.getElementById("course-name");
+    if (courseName && META.course && META.course.name) courseName.textContent = META.course.name;
+    var sum = overall();
+    var progressLabel = document.getElementById("header-progress-label");
+    var progressBar = document.getElementById("header-progress-bar");
+    if (progressLabel) progressLabel.textContent = "Đã làm " + sum.done + "/" + sum.total;
+    if (progressBar) progressBar.style.width = pct(sum.done, sum.total) + "%";
     var titles = {
       home: "Trang chủ",
       random: "Ngẫu nhiên",
@@ -276,11 +283,17 @@
         return;
       }
       var el = document.getElementById("timer");
+      var peek = document.getElementById("timer-peek");
       if (!el) return;
       if (state.session.endAt) {
         var remain = Math.ceil((state.session.endAt - Date.now()) / 1000);
-        el.textContent = remain > 0 ? formatClock(remain) : "00:00";
+        var label = remain > 0 ? formatClock(remain) : "00:00";
+        el.textContent = label;
         el.classList.toggle("danger", remain <= 60);
+        if (peek) {
+          peek.textContent = label;
+          peek.classList.toggle("danger", remain <= 60);
+        }
         if (remain <= 0) {
           stopTimer();
           finalizeSession(true);
@@ -289,6 +302,10 @@
         var gone = Math.floor((Date.now() - state.session.startedAt) / 1000);
         el.textContent = formatClock(gone);
         el.classList.remove("danger");
+        if (peek) {
+          peek.textContent = el.textContent;
+          peek.classList.remove("danger");
+        }
       }
     };
     tick();
@@ -520,12 +537,16 @@
     });
   }
 
+  function warnIcon() {
+    return '<svg class="unc-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3.2 1.8 21h20.4L12 3.2zm0 6.2a1 1 0 0 1 1 1v5.2a1 1 0 1 1-2 0V10.4a1 1 0 0 1 1-1zm0 9.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>';
+  }
+
   function uncertainBlock(q, detailed) {
     if (!q.uncertain) return "";
-    if (!detailed) return '<p class="unc-label">⚠ Chưa chắc chắn</p>';
+    if (!detailed) return '<p class="unc-label">' + warnIcon() + " Chưa chắc chắn</p>";
     return (
       '<div class="unc-box">' +
-        '<p class="unc-label">⚠ Chưa chắc chắn</p>' +
+        '<p class="unc-label">' + warnIcon() + " Chưa chắc chắn</p>" +
         "<p><strong>Đáp án đã chọn: " + escapeHtml(q.answer) + "</strong></p>" +
         "<p><strong>Phương án thay thế cần lưu ý: " + escapeHtml(q.alternative || "—") + "</strong></p>" +
       "</div>"
@@ -659,14 +680,36 @@
     return card;
   }
 
+  function topExamScore() {
+    var best = null;
+    stats.exams.forEach(function (row) {
+      if (!row || row.score == null) return;
+      if (best === null || Number(row.score) > best) best = Number(row.score);
+    });
+    return best;
+  }
+
+  function modeIcon(name) {
+    var paths = {
+      random: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h2v2h-2zM18 14h2v2h-2zM14 14h2v2h-2zM18 18h2v2h-2z",
+      exams: "M6 3h9l3 3v15H6zM15 3v4h4M8 11h8M8 15h8",
+      parts: "M4 6h16M4 12h16M4 18h10",
+      answers: "M5 5h14v14H5zM8 9h8M8 13h5",
+      review: "M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4",
+      stats: "M5 19V10M12 19V5M19 19v-7"
+    };
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
+  }
+
   function htmlHome() {
     var course = META.course || {};
     var sum = overall();
+    var best = topExamScore();
     return (
       '<section class="hero">' +
         '<p class="kicker">' + escapeHtml(course.school || "") + "</p>" +
         "<h1>" + escapeHtml(course.name || "Ôn tập") + "</h1>" +
-        '<p class="muted">' + escapeHtml(course.code || "") + " · " + escapeHtml(course.credits || "") + " tín chỉ · " + escapeHtml(course.semester || "") + "</p>" +
+        '<p class="muted">' + escapeHtml(course.code || "") + " · " + escapeHtml(String(course.credits || "")) + " tín chỉ · " + escapeHtml(course.semester || "") + "</p>" +
         "<p>Giảng viên: <strong>" + escapeHtml(course.lecturer || "") + "</strong></p>" +
         "<p>Ngân hàng " + QUESTIONS.length + " câu · " + (META.uncertainCount || 0) + " câu chưa chắc chắn được tô vàng trong mọi chế độ.</p>" +
       "</section>" +
@@ -674,12 +717,13 @@
         '<div class="summary-tile"><span class="muted">Đã làm</span><strong>' + sum.done + "/" + sum.total + '</strong><span class="muted">câu</span></div>' +
         '<div class="summary-tile"><span class="muted">Tỷ lệ đúng</span><strong>' + sum.rate + '%</strong><span class="muted">theo số lượt làm</span></div>' +
         '<div class="summary-tile"><span class="muted">Câu sai cần ôn</span><strong>' + sum.wrong + '</strong><span class="muted">trong danh sách</span></div>' +
+        '<div class="summary-tile"><span class="muted">Điểm đề cao nhất</span><strong>' + (best === null ? "—" : formatScore(best)) + '</strong><span class="muted">hệ 10</span></div>' +
       "</section>" +
       '<section class="menu-grid">' +
         menuCard("random", "Ngẫu nhiên", "Chọn số câu, lọc phần, xáo trộn, hẹn giờ") +
-        menuCard("exams", "Học theo đề", "6 đề thi thử, mỗi đề 40 câu") +
-        menuCard("parts", "Học theo phần", "6 phần chủ đề, từng câu hoặc danh sách") +
-        menuCard("answers", "Xem toàn bộ đáp án", "199 câu, tìm kiếm và lọc") +
+        menuCard("exams", "Theo đề", "6 đề thi thử, mỗi đề 40 câu") +
+        menuCard("parts", "Theo phần", "6 phần chủ đề, từng câu hoặc danh sách") +
+        menuCard("answers", "Xem đáp án", "199 câu, tìm kiếm và lọc") +
         menuCard("review", "Ôn câu sai", sum.wrong ? sum.wrong + " câu đang cần ôn" : "Chưa có câu sai") +
         menuCard("stats", "Thống kê", "Tiến độ theo phần và lịch sử đề") +
       "</section>"
@@ -687,7 +731,7 @@
   }
 
   function menuCard(nav, title, desc) {
-    return '<button type="button" class="menu-card" data-nav="' + nav + '"><em>' + escapeHtml(title) + "</em><small>" + escapeHtml(desc) + "</small></button>";
+    return '<button type="button" class="menu-card" data-nav="' + nav + '"><span class="mode-icon">' + modeIcon(nav) + '</span><span class="mode-copy"><strong>' + escapeHtml(title) + "</strong><small>" + escapeHtml(desc) + "</small></span></button>";
   }
 
   function htmlRandom() {
@@ -824,13 +868,15 @@
     });
     return (
       "<h1>Xem toàn bộ đáp án</h1>" +
-      '<div class="filters">' +
-        '<input id="qsearch" type="search" placeholder="Tìm câu hỏi, phương án hoặc số câu" value="' + escapeHtml(f.query) + '" aria-label="Tìm kiếm">' +
-        '<select id="part-filter" aria-label="Lọc theo phần">' + options + "</select>" +
+      '<div class="answer-tools">' +
+        '<div class="filters">' +
+          '<input id="qsearch" type="search" placeholder="Tìm câu hỏi, phương án hoặc số câu" value="' + escapeHtml(f.query) + '" aria-label="Tìm kiếm">' +
+          '<select id="part-filter" aria-label="Lọc theo phần">' + options + "</select>" +
+        "</div>" +
+        '<label class="check"><input type="checkbox" id="only-unc"' + (f.uncertain ? " checked" : "") + "> Chỉ câu chưa chắc chắn</label>" +
+        '<label class="check"><input type="checkbox" id="only-wrong"' + (f.wrong ? " checked" : "") + "> Chỉ câu từng làm sai</label>" +
+        '<p id="answer-count"></p>' +
       "</div>" +
-      '<label class="check"><input type="checkbox" id="only-unc"' + (f.uncertain ? " checked" : "") + "> Chỉ câu chưa chắc chắn</label>" +
-      '<label class="check"><input type="checkbox" id="only-wrong"' + (f.wrong ? " checked" : "") + "> Chỉ câu từng làm sai</label>" +
-      '<p id="answer-count"></p>' +
       '<div id="answer-list"></div>'
     );
   }
@@ -920,18 +966,25 @@
     var timerLabel = session.endAt ? formatClock(Math.max(0, Math.ceil((session.endAt - Date.now()) / 1000))) : formatClock(Math.floor((Date.now() - session.startedAt) / 1000));
     var timerCaption = session.endAt ? "Còn lại" : "Đã làm";
     return (
-      '<div class="quiz-bar">' +
-        "<div><h1>" + escapeHtml(session.title) + "</h1>" +
-        '<p id="progress" class="muted">Đã trả lời ' + done + "/" + total + " · Câu " + (session.layout === "list" ? "danh sách" : (session.index + 1) + "/" + total) + "</p></div>" +
-        '<div><span class="muted">' + timerCaption + '</span> <span class="timer' + (session.endAt && (session.endAt - Date.now()) <= 60000 ? " danger" : "") + '" id="timer">' + timerLabel + "</span></div>" +
-      "</div>" +
-      '<div class="track" aria-hidden="true"><span id="progress-bar" style="width:' + width + '%"></span></div>' +
-      '<div class="row">' +
-        '<button type="button" class="btn btn-primary" data-action="submit">Nộp bài</button>' +
-        '<button type="button" class="btn" data-action="quit">Thoát</button>' +
-      "</div>" +
-      '<div class="palette" id="palette">' + paletteHtml() + "</div>" +
-      '<div id="quiz-body">' + quizBodyHtml() + "</div>"
+      '<div class="quiz-layout">' +
+        '<div class="quiz-main">' +
+          "<h1>" + escapeHtml(session.title) + "</h1>" +
+          '<p id="progress" class="muted">Đã trả lời ' + done + "/" + total + " · Câu " + (session.layout === "list" ? "danh sách" : (session.index + 1) + "/" + total) + "</p>" +
+          '<div class="track" aria-hidden="true"><span id="progress-bar" style="width:' + width + '%"></span></div>' +
+          '<div id="quiz-body">' + quizBodyHtml() + "</div>" +
+        "</div>" +
+        '<aside class="quiz-side" id="quiz-side">' +
+          '<button type="button" class="drawer-handle" data-action="toggle-drawer" aria-expanded="false" aria-controls="quiz-side-body"><span>Số câu</span><span class="timer' + (session.endAt && (session.endAt - Date.now()) <= 60000 ? " danger" : "") + '" id="timer-peek">' + timerLabel + "</span></button>" +
+          '<div class="side-body" id="quiz-side-body">' +
+            '<div class="side-head"><span class="muted">' + timerCaption + '</span><span class="timer' + (session.endAt && (session.endAt - Date.now()) <= 60000 ? " danger" : "") + '" id="timer">' + timerLabel + "</span></div>" +
+            '<div class="row">' +
+              '<button type="button" class="btn btn-primary" data-action="submit">Nộp bài</button>' +
+              '<button type="button" class="btn" data-action="quit">Thoát</button>' +
+            "</div>" +
+            '<div class="palette" id="palette">' + paletteHtml() + "</div>" +
+          "</div>" +
+        "</aside>" +
+      "</div>"
     );
   }
 
@@ -1027,6 +1080,9 @@
       progress.textContent = "Đã trả lời " + done + "/" + session.items.length + " · Câu " + place;
     }
     if (bar) bar.style.width = pct(done, session.items.length) + "%";
+    var peek = document.getElementById("timer-peek");
+    var timer = document.getElementById("timer");
+    if (peek && timer) peek.textContent = timer.textContent;
     updateChrome();
     if (scrollToId) {
       var el = document.getElementById("q-" + scrollToId);
@@ -1292,8 +1348,17 @@
         onPick(Number(el.getAttribute("data-qid")), el.getAttribute("data-orig"));
         return;
       }
+      if (action === "toggle-drawer") {
+        var side = document.getElementById("quiz-side");
+        if (!side) return;
+        var open = side.classList.toggle("open");
+        el.setAttribute("aria-expanded", open ? "true" : "false");
+        return;
+      }
       if (action === "goto") {
         state.session.index = Number(el.getAttribute("data-index"));
+        var drawer = document.getElementById("quiz-side");
+        if (drawer) drawer.classList.remove("open");
         refreshQuiz(state.session.items[state.session.index].id);
         return;
       }

@@ -8,12 +8,18 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="header-inner">
+    <div class="header-top">
       <button type="button" class="brand" data-nav="home">
         <span class="brand-kicker">KTCH009</span>
-        <span class="brand-name">Ôn tập Đông Nam Bộ</span>
+        <span class="brand-name" id="course-name">Những vấn đề kinh tế – xã hội Đông Nam Bộ</span>
       </button>
-      <nav class="nav" aria-label="Mục chính">
+      <div class="header-progress">
+        <span id="header-progress-label">Đã làm 0/199</span>
+        <span class="header-track" aria-hidden="true"><span id="header-progress-bar"></span></span>
+      </div>
+      <button type="button" id="theme-btn" aria-label="Đổi giao diện sáng hoặc tối">Tối</button>
+    </div>
+    <nav class="nav" aria-label="Mục chính">
         <button type="button" data-nav="home">Trang chủ</button>
         <button type="button" data-nav="random">Ngẫu nhiên</button>
         <button type="button" data-nav="exams">Theo đề</button>
@@ -22,8 +28,6 @@
         <button type="button" data-nav="review">Câu sai <span id="wrong-badge" class="badge" hidden>0</span></button>
         <button type="button" data-nav="stats">Thống kê</button>
       </nav>
-      <button type="button" id="theme-btn" aria-label="Đổi giao diện sáng hoặc tối">Tối</button>
-    </div>
   </header>
   <main id="app"></main>
   <script src="data/questions.js"></script>

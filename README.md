@@ -11,6 +11,8 @@ KTĐNB/
 ├─ app.js
 ├─ lib/
 │  └─ sweetalert2.all.min.js   ← SweetAlert2 11.26.28, dùng offline
+├─ fonts/
+│  └─ baloo2-*.woff2           ← Baloo 2 (tiêu đề), có chữ Việt, không CDN
 ├─ PROMPT.md          ← đặc tả đã dùng để dựng web
 ├─ README.md
 └─ data/
@@ -36,6 +38,7 @@ Không có biến môi trường. Không có lệnh npm.
 
 - 2026-12-17 — Thêm web ôn tập tĩnh (`index.html`, `style.css`, `app.js`): ngẫu nhiên, 6 đề, 6 phần, đáp án, câu sai, flashcard, thống kê, dark mode.
 - 2026-12-17 — Hộp thoại và toast chuyển sang SweetAlert2 bản local; chỉnh card, nút đáp án và màu đúng/sai/chưa chắc.
+- 2026-12-17 — Thiết kế lại giao diện theo Claymorphism (ui-ux-pro-max): dashboard, bài làm 2 cột, ngăn kéo số câu trên điện thoại, font Baloo 2 local.
 
 Nếu muốn đưa lên mạng thì chỉ cần upload cả folder lên một hosting tĩnh bất kỳ (không bắt buộc).
 
