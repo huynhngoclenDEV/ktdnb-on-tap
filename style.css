@@ -436,6 +436,61 @@ html[data-theme="dark"] .answer-tools { background: var(--bg); }
 .swal2-timer-progress-bar { background: var(--color-primary) !important; }
 .swal-copy { width: 100%; min-height: 160px; margin-top: var(--space-2); }
 
+.doc-library { margin-top: var(--space-5); }
+.doc-group { margin: 0 0 var(--space-4); }
+.doc-feature {
+  padding: var(--space-4);
+  border: 3px solid var(--color-primary);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.doc-library > h2, .doc-feature > h2 { margin-top: 0; }
+.doc-group h3 { margin: 0 0 var(--space-3); }
+.doc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.doc-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 3px solid var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.doc-feature .doc-card { background: var(--bg); }
+.doc-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.doc-copy strong { font-family: var(--font-heading); font-size: 1.05rem; }
+.file-icon {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.file-pdf { background: var(--bad-bg); color: var(--bad-ink); }
+.file-docx { background: var(--color-muted); color: var(--color-primary); }
+.doc-actions { display: flex; flex-direction: column; gap: var(--space-2); }
+.doc-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--text);
+}
+.doc-actions .btn-primary { color: var(--color-on-primary); }
+
 @media (min-width: 900px) {
   .kbd-hint { display: block; }
 }
@@ -473,7 +528,9 @@ html[data-theme="dark"] .answer-tools { background: var(--bg); }
   .side-body { overflow: auto; padding-bottom: var(--space-3); }
 }
 @media (max-width: 640px) {
-  .summary, .score-grid, .menu-grid, .card-grid { grid-template-columns: 1fr; }
+  .summary, .score-grid, .menu-grid, .card-grid, .doc-grid { grid-template-columns: 1fr; }
+  .doc-card { flex-wrap: wrap; }
+  .doc-actions { flex-direction: row; width: 100%; }
   .header-top { flex-wrap: wrap; }
   .brand { flex: 1; min-width: 0; }
   .brand-name { max-width: none; font-size: 15px; }

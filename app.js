@@ -4,9 +4,10 @@
   var QUESTIONS = window.QUESTIONS || [];
   var EXAMS = window.EXAMS || [];
   var META = window.META || { course: {}, parts: [], notebookLM: { url: "" }, examStructure: {} };
+  var DOCS = window.DOCS || [];
   var KEY = "dnb_study_v1";
   var LETTERS = ["A", "B", "C", "D"];
-  var MAIN = ["home", "random", "exams", "parts", "answers", "review", "stats"];
+  var MAIN = ["home", "random", "exams", "parts", "answers", "review", "stats", "docs"];
 
   var byId = new Map(QUESTIONS.map(function (q) { return [q.id, q]; }));
   var memoryMode = false;
@@ -15,6 +16,7 @@
     session: null,
     timerId: null,
     filters: { query: "", part: "all", uncertain: false, wrong: false },
+    docsQuery: "",
     flashIds: [],
     flashIndex: 0,
     flashFlipped: false,
@@ -251,6 +253,7 @@
       answers: "Đáp án",
       review: "Ôn câu sai",
       stats: "Thống kê",
+      docs: "Tài liệu",
       quiz: "Làm bài",
       result: "Kết quả",
       flash: "Flashcard"
@@ -696,7 +699,8 @@
       parts: "M4 6h16M4 12h16M4 18h10",
       answers: "M5 5h14v14H5zM8 9h8M8 13h5",
       review: "M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4",
-      stats: "M5 19V10M12 19V5M19 19v-7"
+      stats: "M5 19V10M12 19V5M19 19v-7",
+      docs: "M6 3h8l4 4v14H6zM14 3v5h5M8 13h8M8 17h5"
     };
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
   }
@@ -726,6 +730,7 @@
         menuCard("answers", "Xem đáp án", "199 câu, tìm kiếm và lọc") +
         menuCard("review", "Ôn câu sai", sum.wrong ? sum.wrong + " câu đang cần ôn" : "Chưa có câu sai") +
         menuCard("stats", "Thống kê", "Tiến độ theo phần và lịch sử đề") +
+        menuCard("docs", "Tài liệu", docCount() + " file PDF và Word, xem hoặc tải về") +
       "</section>"
     );
   }
@@ -903,6 +908,99 @@
       });
     }).join("");
     list.innerHTML = '<h2>Bảng tra nhanh</h2><div class="key-grid">' + grid + "</div>" + cards;
+  }
+
+  function docCount() {
+    var n = 0;
+    DOCS.forEach(function (group) { n += (group.files || []).length; });
+    return n;
+  }
+
+  function docLabel(name) {
+    return String(name || "").replace(/\.[^.]+$/, "").replace(/_/g, " ");
+  }
+
+  function docExt(name) {
+    var parts = String(name || "").split(".");
+    return (parts.length > 1 ? parts.pop() : "").toLowerCase();
+  }
+
+  function fileIcon(name) {
+    var ext = docExt(name) === "docx" ? "docx" : "pdf";
+    return '<span class="file-icon file-' + ext + '" aria-hidden="true">' + ext.toUpperCase() + "</span>";
+  }
+
+  function docMatches(file, query) {
+    if (!query) return true;
+    var hay = norm(file.name + " " + docLabel(file.name));
+    return hay.indexOf(query) !== -1;
+  }
+
+  function docCard(file) {
+    var href = encodeURI(file.path);
+    var label = docLabel(file.name);
+    return (
+      '<article class="doc-card">' +
+        fileIcon(file.name) +
+        '<div class="doc-copy">' +
+          "<strong>" + escapeHtml(label) + "</strong>" +
+          '<span class="muted">' + escapeHtml(String(file.sizeKB)) + " KB · " + escapeHtml(docExt(file.name).toUpperCase()) + "</span>" +
+        "</div>" +
+        '<div class="doc-actions">' +
+          '<a class="btn btn-primary" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">Xem</a>' +
+          '<a class="btn" href="' + escapeHtml(href) + '" download="' + escapeHtml(file.name) + '">Tải về</a>' +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function htmlDocs() {
+    return (
+      "<h1>Tài liệu</h1>" +
+      '<div class="answer-tools">' +
+        '<input id="doc-search" type="search" placeholder="Tìm theo tên file" value="' + escapeHtml(state.docsQuery) + '" aria-label="Tìm tài liệu">' +
+        '<p id="doc-count"></p>' +
+      "</div>" +
+      '<div id="doc-list"></div>'
+    );
+  }
+
+  function paintDocs() {
+    var list = document.getElementById("doc-list");
+    var count = document.getElementById("doc-count");
+    if (!list || !count) return;
+    var query = norm(state.docsQuery);
+    var total = docCount();
+    if (!DOCS.length) {
+      count.textContent = "Hiển thị 0/0 tài liệu";
+      list.innerHTML = '<p class="muted">Chưa có dữ liệu tài liệu.</p>';
+      return;
+    }
+    var shown = 0;
+    function filesOf(group) {
+      return (group.files || []).filter(function (file) { return docMatches(file, query); });
+    }
+    function grid(files) {
+      shown += files.length;
+      return '<div class="doc-grid">' + files.map(docCard).join("") + "</div>";
+    }
+    var top = "";
+    DOCS.forEach(function (group) {
+      if (group.group !== "1-cau-hoi-on-tap") return;
+      var files = filesOf(group);
+      if (!files.length) return;
+      top += '<section class="doc-group doc-feature"><h2>Câu hỏi ôn tập</h2>' + grid(files) + "</section>";
+    });
+    var groups = "";
+    DOCS.forEach(function (group) {
+      if (group.group === "1-cau-hoi-on-tap") return;
+      var files = filesOf(group);
+      if (!files.length) return;
+      groups += '<section class="doc-group"><h3>' + escapeHtml(group.title) + "</h3>" + grid(files) + "</section>";
+    });
+    var bottom = groups ? '<section class="doc-library"><h2>Tài liệu tham khảo, tra cứu thông tin</h2>' + groups + "</section>" : "";
+    count.textContent = "Hiển thị " + shown + "/" + total + " tài liệu";
+    list.innerHTML = top + bottom || '<p class="muted">Không có tài liệu khớp từ khóa.</p>';
   }
 
   function htmlReview() {
@@ -1113,6 +1211,10 @@
         break;
       case "review": app.innerHTML = htmlReview(); break;
       case "stats": app.innerHTML = htmlStats(); break;
+      case "docs":
+        app.innerHTML = htmlDocs();
+        paintDocs();
+        break;
       case "quiz":
         app.innerHTML = htmlQuiz();
         startTimer();
@@ -1530,6 +1632,10 @@
       if (event.target && event.target.id === "qsearch") {
         state.filters.query = event.target.value;
         paintAnswers();
+      }
+      if (event.target && event.target.id === "doc-search") {
+        state.docsQuery = event.target.value;
+        paintDocs();
       }
     });
 

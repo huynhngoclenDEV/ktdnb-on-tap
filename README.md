@@ -15,13 +15,16 @@ KTĐNB/
 │  └─ baloo2-*.woff2           ← Baloo 2 (tiêu đề), có chữ Việt, không CDN
 ├─ PROMPT.md          ← đặc tả đã dùng để dựng web
 ├─ README.md
-└─ data/
-   ├─ questions.js    ← window.QUESTIONS: 199 câu (18 câu chưa chắc chắn)
-   ├─ questions.json  ← bản JSON tương ứng (để xem/sửa)
-   ├─ exams.js        ← window.EXAMS: 6 đề thi thử, mỗi đề 40 câu
-   ├─ exams.json
-   ├─ meta.js         ← window.META: thông tin học phần, 6 phần, link NotebookLM, cấu trúc đề
-   └─ meta.json
+├─ data/
+│  ├─ questions.js    ← window.QUESTIONS: 199 câu (18 câu chưa chắc chắn)
+│  ├─ questions.json  ← bản JSON tương ứng (để xem/sửa)
+│  ├─ exams.js        ← window.EXAMS: 6 đề thi thử, mỗi đề 40 câu
+│  ├─ exams.json
+│  ├─ meta.js         ← window.META: thông tin học phần, 6 phần, link NotebookLM, cấu trúc đề
+│  ├─ meta.json
+│  ├─ docs.js         ← window.DOCS: danh mục tài liệu (không fetch)
+│  └─ docs.json
+└─ tai-lieu/          ← file PDF và Word, mở trực tiếp từ web
 ```
 
 Các file `.js` dùng để web chạy được khi mở trực tiếp `index.html` (không cần server). Các file `.json` chỉ để tham khảo; nếu sửa dữ liệu thì sửa `.json` rồi chép nội dung sang `.js` (giữ dòng `window.QUESTIONS = ...;`).
@@ -39,6 +42,7 @@ Không có biến môi trường. Không có lệnh npm.
 - 2026-12-17 — Thêm web ôn tập tĩnh (`index.html`, `style.css`, `app.js`): ngẫu nhiên, 6 đề, 6 phần, đáp án, câu sai, flashcard, thống kê, dark mode.
 - 2026-12-17 — Hộp thoại và toast chuyển sang SweetAlert2 bản local; chỉnh card, nút đáp án và màu đúng/sai/chưa chắc.
 - 2026-12-17 — Thiết kế lại giao diện theo Claymorphism (ui-ux-pro-max): dashboard, bài làm 2 cột, ngăn kéo số câu trên điện thoại, font Baloo 2 local.
+- 2026-12-17 — Thêm màn Tài liệu: câu hỏi ôn tập và tài liệu tham khảo, xem hoặc tải file local.
 
 Nếu muốn đưa lên mạng thì chỉ cần upload cả folder lên một hosting tĩnh bất kỳ (không bắt buộc).
 
