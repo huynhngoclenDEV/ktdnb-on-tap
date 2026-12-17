@@ -500,6 +500,53 @@
     });
   }
 
+  var NLM_PROMPTS = {
+    p1: [
+      'Dựa trên nguồn "CAU CO BAN (SV ON TAP) 2026.pdf", hãy làm đáp án cho TẤT CẢ câu hỏi nằm từ TRANG 1 ĐẾN TRANG 7 của file, đúng thứ tự xuất hiện, không bỏ câu nào, không gộp hay tóm tắt.',
+      "",
+      "Dùng các nguồn còn lại (slide bài giảng chương 1, chương 3, đề cương, Quyết định 615, quy hoạch TP.HCM, các bài báo) để xác định đáp án đúng. Câu nào trùng nội dung với câu đã làm ở trên thì vẫn ghi lại nhưng thêm chữ \"(trùng)\".",
+      "",
+      "Trình bày đúng định dạng sau cho từng câu: Câu [số thứ tự]. [nguyên văn câu hỏi]",
+      "",
+      "* A. ...",
+      "* B. ...",
+      "* C. ...",
+      "* D. ...",
+      "* Đáp án đúng: [chữ cái]",
+      "* Căn cứ: [trích ngắn nguồn và vị trí; nếu không tìm thấy trong nguồn thì ghi \"Không có trong nguồn – suy luận\"]",
+      "",
+      "Cuối cùng làm \"Bảng đáp án tổng hợp\" dạng bảng gồm 2 cột Câu | Đáp án cho các câu trong lượt này. Nếu sắp hết giới hạn độ dài, dừng ở cuối một câu hoàn chỉnh và ghi \"DỪNG Ở CÂU [số]\" để tôi yêu cầu làm tiếp."
+    ].join("\n"),
+    more: [
+      "Tiếp tục đúng quy tắc và định dạng lượt trước. Làm nốt các câu còn lại từ sau câu [ĐIỀN SỐ CÂU VỪA DỪNG] đến hết trang của lượt đang làm, đúng thứ tự, không bỏ câu, không gộp. Câu trùng nội dung vẫn ghi lại và thêm \"(trùng)\".",
+      "",
+      "Nếu lại sắp hết độ dài, dừng ở cuối một câu hoàn chỉnh và ghi \"DỪNG Ở CÂU [số]\". Cuối lượt làm \"Bảng đáp án tổng hợp\" (Câu | Đáp án) cho các câu vừa làm trong lượt này."
+    ].join("\n")
+  };
+
+  function nlmPagePrompt(fromPage, toPage, last) {
+    var range = "TRANG " + fromPage + " ĐẾN TRANG " + toPage + (last ? " (hết file)" : "");
+    return NLM_PROMPTS.p1.replace("TRANG 1 ĐẾN TRANG 7", range);
+  }
+
+  NLM_PROMPTS.p2 = nlmPagePrompt(8, 14, false);
+  NLM_PROMPTS.p3 = nlmPagePrompt(15, 21, false);
+  NLM_PROMPTS.p4 = nlmPagePrompt(22, 26, true);
+
+  function copyPlainText(text, okMessage) {
+    var finish = function (ok) {
+      if (ok) toast(okMessage);
+      else showCopyFallback(text, false);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { finish(true); }).catch(function () {
+        finish(fallbackCopy(text));
+      });
+    } else {
+      finish(fallbackCopy(text));
+    }
+  }
+
   function askNotebookLM(q) {
     if (!q) return;
     var text = buildPrompt(q);
@@ -730,7 +777,7 @@
         menuCard("answers", "Xem đáp án", "199 câu, tìm kiếm và lọc") +
         menuCard("review", "Ôn câu sai", sum.wrong ? sum.wrong + " câu đang cần ôn" : "Chưa có câu sai") +
         menuCard("stats", "Thống kê", "Tiến độ theo phần và lịch sử đề") +
-        menuCard("docs", "Tài liệu", docCount() + " file PDF và Word, xem hoặc tải về") +
+        menuCard("docs", "Tài liệu", "Hướng dẫn NotebookLM, " + docCount() + " file xem hoặc tải về") +
       "</section>"
     );
   }
@@ -954,9 +1001,55 @@
     );
   }
 
+  function promptBlock(id, title) {
+    return (
+      '<div class="prompt-block">' +
+        "<h3>" + escapeHtml(title) + "</h3>" +
+        '<pre class="prompt-text">' + escapeHtml(NLM_PROMPTS[id]) + "</pre>" +
+        '<button type="button" class="btn btn-primary" data-action="copy-prompt" data-prompt="' + id + '">Sao chép ' + escapeHtml(title.toLowerCase()) + "</button>" +
+      "</div>"
+    );
+  }
+
+  function htmlNlmGuide() {
+    var url = (META.notebookLM && META.notebookLM.url) || "";
+    return (
+      '<section class="nlm-guide" aria-labelledby="nlm-guide-title">' +
+        '<h2 id="nlm-guide-title">Dùng tài liệu với NotebookLM</h2>' +
+        "<p>File câu hỏi có <strong>26 trang</strong> và không đánh số câu. NotebookLM cắt câu trả lời khi quá dài, nên hỏi <strong>4 lượt</strong>, mỗi lượt vài chục câu. Làm hết lượt này rồi mới sang lượt sau. Nếu giữa lượt thấy dòng <strong>DỪNG Ở CÂU</strong>, dán prompt làm tiếp và sửa số câu, đến hết trang của lượt đó.</p>" +
+        '<ol class="guide-steps">' +
+          "<li>" +
+            "<strong>Mở notebook</strong>" +
+            "<p>Notebook đã có sẵn nguồn. Mở tab mới, đăng nhập Google nếu được hỏi.</p>" +
+            '<p><a class="btn btn-primary" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Mở NotebookLM</a></p>' +
+          "</li>" +
+          "<li>" +
+            "<strong>Bật nguồn</strong>" +
+            "<p>Trong notebook, mở danh sách nguồn. Giữ bật file câu hỏi <strong>CAU CO BAN (SV ON TAP) 2026</strong> cùng slide chương 1, chương 3, đề cương, Quyết định 615, quy hoạch TP.HCM và các bài lịch sử. Có thể bấm <strong>Chọn tất cả</strong>.</p>" +
+            "<p>Thiếu file thì bấm <strong>+ Thêm nguồn</strong>, tải file ở mục bên dưới rồi tải lên. Không đưa file đáp án Word vào notebook trước khi hỏi, vì notebook sẽ chép đáp án có sẵn thay vì đối chiếu bài giảng.</p>" +
+          "</li>" +
+          "<li>" +
+            "<strong>Dán lần lượt 4 prompt</strong>" +
+            "<p>Mỗi lần chỉ dán một prompt vào ô chat. Chờ bảng đáp án của lượt đó xong rồi mới dán lượt kế. Số câu là thứ tự xuất hiện trong file, tính từ trang 1.</p>" +
+            promptBlock("p1", "Lượt 1 · trang 1–7") +
+            promptBlock("p2", "Lượt 2 · trang 8–14") +
+            promptBlock("p3", "Lượt 3 · trang 15–21") +
+            promptBlock("p4", "Lượt 4 · trang 22–26, hết file") +
+            promptBlock("more", "Làm tiếp khi bị dừng giữa lượt") +
+          "</li>" +
+          "<li>" +
+            "<strong>Kiểm tra đã hết file</strong>" +
+            "<p>Lượt 4 phải tới câu cuối của trang 26. Ghép bốn bảng đáp án lại. Đối chiếu với file đáp án Word trong mục Câu hỏi ôn tập nếu cần.</p>" +
+          "</li>" +
+        "</ol>" +
+      "</section>"
+    );
+  }
+
   function htmlDocs() {
     return (
       "<h1>Tài liệu</h1>" +
+      htmlNlmGuide() +
       '<div class="answer-tools">' +
         '<input id="doc-search" type="search" placeholder="Tìm theo tên file" value="' + escapeHtml(state.docsQuery) + '" aria-label="Tìm tài liệu">' +
         '<p id="doc-count"></p>' +
@@ -1444,6 +1537,11 @@
       if (!action || action === "noop") return;
       if (action === "nlm") {
         askNotebookLM(getQuestion(el.getAttribute("data-qid")));
+        return;
+      }
+      if (action === "copy-prompt") {
+        var promptText = NLM_PROMPTS[el.getAttribute("data-prompt")];
+        if (promptText) copyPlainText(promptText, "Đã sao chép prompt – dán (Ctrl+V) vào ô chat NotebookLM");
         return;
       }
       if (action === "pick") {

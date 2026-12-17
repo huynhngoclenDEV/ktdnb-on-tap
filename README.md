@@ -43,6 +43,7 @@ Không có biến môi trường. Không có lệnh npm.
 - 2026-12-17 — Hộp thoại và toast chuyển sang SweetAlert2 bản local; chỉnh card, nút đáp án và màu đúng/sai/chưa chắc.
 - 2026-12-17 — Thiết kế lại giao diện theo Claymorphism (ui-ux-pro-max): dashboard, bài làm 2 cột, ngăn kéo số câu trên điện thoại, font Baloo 2 local.
 - 2026-12-17 — Thêm màn Tài liệu: câu hỏi ôn tập và tài liệu tham khảo, xem hoặc tải file local.
+- 2026-12-17 — Thêm hướng dẫn NotebookLM trên màn Tài liệu: 4 lượt theo trang (file 26 trang) và prompt làm tiếp khi câu trả lời bị cắt.
 
 Nếu muốn đưa lên mạng thì chỉ cần upload cả folder lên một hosting tĩnh bất kỳ (không bắt buộc).
 
@@ -54,6 +55,7 @@ Nếu muốn đưa lên mạng thì chỉ cần upload cả folder lên một ho
 - **Xem toàn bộ đáp án**: tìm kiếm, lọc theo phần / chỉ câu chưa chắc chắn, đáp án đúng tô xanh, có Căn cứ.
 - **Câu chưa chắc chắn**: vẫn có trong mọi chế độ nhưng **tô vàng**, ghi đáp án đã chọn và phương án thay thế.
 - **Hỏi NotebookLM**: nút trên mỗi câu, sao chép câu hỏi rồi mở notebook.
+- **Tài liệu**: hướng dẫn hỏi NotebookLM theo 4 lượt trang (1–7, 8–14, 15–21, 22–26) vì câu trả lời bị cắt; xem và tải file PDF/Word.
 - **Ôn câu sai** (làm lại + flashcard), **thống kê** lưu trong trình duyệt, **dark mode**, hiển thị tốt trên điện thoại.
 
 ## Dữ liệu

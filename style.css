@@ -436,6 +436,45 @@ html[data-theme="dark"] .answer-tools { background: var(--bg); }
 .swal2-timer-progress-bar { background: var(--color-primary) !important; }
 .swal-copy { width: 100%; min-height: 160px; margin-top: var(--space-2); }
 
+.nlm-guide {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-4);
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.nlm-guide > p { max-inline-size: 68ch; line-height: 1.5; }
+.guide-steps { margin: var(--space-4) 0 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: var(--space-4); }
+.guide-steps > li {
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--bg);
+  border: 3px solid var(--surface);
+  box-shadow: var(--shadow);
+}
+.guide-steps > li > strong { font-family: var(--font-heading); font-size: 1.15rem; }
+.guide-steps > li > strong::before { content: counter(step) ". "; }
+.guide-steps > li { counter-increment: step; }
+.guide-steps p { margin: var(--space-2) 0 0; line-height: 1.5; max-inline-size: 68ch; }
+.prompt-block { margin-top: var(--space-4); }
+.prompt-block h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
+.prompt-text {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  max-height: none;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.guide-steps .btn { margin-top: var(--space-2); }
+
 .doc-library { margin-top: var(--space-5); }
 .doc-group { margin: 0 0 var(--space-4); }
 .doc-feature {
